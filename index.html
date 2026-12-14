@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kawakol Online Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f6fa;color:#222}
+header{background:#102b50;color:white;padding:20px;text-align:center}
+header h1{color:#ffca28;margin:5px}
+.search{padding:15px;text-align:center}
+.search input{width:90%;max-width:500px;padding:13px;border:1px solid #ccc;border-radius:8px}
+.categories{text-align:center;padding:10px}
+.categories button{margin:5px;padding:10px 14px;border:0;border-radius:20px;background:#ddd;cursor:pointer}
+.categories button.active{background:#102b50;color:white}
+h2{text-align:center}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px;padding:15px}
+.product{background:white;padding:12px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ddd}
+.product img{width:100%;height:130px;object-fit:contain}
+.product h3{font-size:16px}
+.price{color:#138a42;font-weight:bold}
+.product button,.order{background:#138a42;color:white;border:0;padding:10px;border-radius:7px;cursor:pointer}
+.cart{background:white;margin:15px;padding:18px;border-radius:12px}
+.cart-item{padding:8px;border-bottom:1px solid #ddd}
+.remove{color:red;border:0;background:none;cursor:pointer}
+footer{background:#102b50;color:white;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 KAWAKOL ONLINE SHOP</h1>
+<p>हर सामान एक ही जगह!</p>
+</header>
+
+<div class="search">
+<input id="search" placeholder="सामान खोजें..." oninput="showProducts()">
+</div>
+
+<h2>सामान की कैटेगरी</h2>
+<div class="categories" id="categories">
+<button class="active" onclick="filter('All',this)">सभी</button>
+<button onclick="filter('Electronics',this)">इलेक्ट्रॉनिक्स</button>
+<button onclick="filter('Clothes',this)">कपड़े</button>
+<button onclick="filter('Grocery',this)">किराना</button>
+<button onclick="filter('Home',this)">घर का सामान</button>
+<button onclick="filter('Beauty',this)">ब्यूटी</button>
+<button onclick="filter('Kids',this)">बच्चों का सामान</button>
+<button onclick="filter('Stationery',this)">स्टेशनरी</button>
+</div>
+
+<h2>हमारे प्रोडक्ट्स</h2>
+<div class="products" id="products"></div>
+
+<div class="cart">
+<h2>🛍️ आपका Cart</h2>
+<div id="cartItems">अभी Cart खाली है।</div>
+<h3 id="total">कुल: ₹0</h3>
+<button class="order" onclick="sendOrder()">WhatsApp पर ऑर्डर करें</button>
+</div>
+
+<footer>
+<h3>Kawakol Online Shop</h3>
+<p>Owner: Vikram Kumar</p>
+<p>कौआकोल, नवादा, बिहार</p>
+<p>© 2026 All Rights Reserved</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"मोबाइल फोन",price:5999,cat:"Electronics",emoji:"📱"},
+{id:2,name:"ईयरफोन",price:299,cat:"Electronics",emoji:"🎧"},
+{id:3,name:"टी-शर्ट",price:399,cat:"Clothes",emoji:"👕"},
+{id:4,name:"जींस",price:799,cat:"Clothes",emoji:"👖"},
+{id:5,name:"चावल",price:60,cat:"Grocery",emoji:"🍚"},
+{id:6,name:"खाने का तेल",price:150,cat:"Grocery",emoji:"🛢️"},
+{id:7,name:"किचन सेट",price:499,cat:"Home",emoji:"🍳"},
+{id:8,name:"पानी की बोतल",price:99,cat:"Home",emoji:"🧴"},
+{id:9,name:"स्किन केयर",price:199,cat:"Beauty",emoji:"🧴"},
+{id:10,name:"खिलौना",price:249,cat:"Kids",emoji:"🧸"},
+{id:11,name:"स्कूल बैग",price:399,cat:"Kids",emoji:"🎒"},
+{id:12,name:"नोटबुक",price:50,cat:"Stationery",emoji:"📓"}
+];
+
+let selected="All";
+let cart=[];
+
+function showProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>(selected==="All"||p.cat===selected)&&p.name.toLowerCase().includes(q));
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="product">
+<div style="font-size:65px">${p.emoji}</div>
+<h3>${p.name}</h3>
+<p class="price">₹${p.price}</p>
+<button onclick="addCart(${p.id})">Add to Cart</button>
+</div>`).join("")||"कोई सामान नहीं मिला";
+}
+
+function filter(cat,btn){
+selected=cat;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+showProducts();
+}
+
+function addCart(id){
+let p=products.find(x=>x.id===id);
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...p,qty:1});
+showCart();
+}
+
+function showCart(){
+let box=document.getElementById("cartItems");
+let total=0;
+if(cart.length===0)box.innerHTML="अभी Cart खाली है।";
+else box.innerHTML=cart.map(p=>{
+total+=p.price*p.qty;
+return `<div class="cart-item">
+${p.name} × ${p.qty} = ₹${p.price*p.qty}
+<button class="remove" onclick="removeItem(${p.id})">हटाएँ</button>
+</div>`;
+}).join("");
+document.getElementById("total").innerText="कुल: ₹"+total;
+}
+
+function removeItem(id){
+cart=cart.filter(p=>p.id!==id);
+showCart();
+}
+
+function sendOrder(){
+if(cart.length===0){
+alert("पहले Cart में सामान जोड़ें!");
+return;
+}
+let message="नमस्ते! मुझे Kawakol Online Shop से ऑर्डर करना है:\n\n";
+let total=0;
+cart.forEach(p=>{
+message+=p.name+" x "+p.qty+" = ₹"+p.price*p.qty+"\n";
+total+=p.price*p.qty;
+});
+message+="\nकुल कीमत: ₹"+total;
+message+="\n\nकृपया ऑर्डर की जानकारी दें।";
+
+// अपना WhatsApp नंबर यहाँ डालें
+let phone="91XXXXXXXXXX";
+if(phone==="91XXXXXXXXXX"){
+alert("पहले कोड में अपना WhatsApp नंबर डालें।");
+return;
+}
+window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+}
+
+showProducts();
+showCart();
+</script>
+</body>
+</html>
