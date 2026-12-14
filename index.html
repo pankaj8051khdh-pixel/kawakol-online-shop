@@ -150,7 +150,20 @@ if(cart.length===0){
 alert("पहले Cart में सामान जोड़ें!");
 return;
 }
-let message="नमस्ते! मुझे Kawakol Online Shop से ऑर्डर करना है:\n\n";
+let customerName=document.getElementById("customerName").value.trim();
+let customerPhone=document.getElementById("customerPhone").value.trim();
+let customerAddress=document.getElementById("customerAddress").value.trim();
+
+if(!customerName || !customerPhone || !customerAddress){
+alert("कृपया अपना नाम, मोबाइल नंबर और पता भरें!");
+return;
+}
+
+let message="नमस्ते! Kawakol Online Shop से ऑर्डर करना है:\n\n";
+message+="ग्राहक का नाम: "+customerName+"\n";
+message+="मोबाइल नंबर: "+customerPhone+"\n";
+message+="डिलीवरी पता: "+customerAddress+"\n\n";
+message+="ऑर्डर की जानकारी:\n";
 let total=0;
 cart.forEach(p=>{
 message+=p.name+" x "+p.qty+" = ₹"+p.price*p.qty+"\n";
