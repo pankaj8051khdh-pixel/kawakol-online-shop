@@ -56,7 +56,19 @@ footer{background:#102b50;color:white;text-align:center;padding:20px}
 <div class="cart">
 <h2>🛍️ आपका Cart</h2>
 <div id="cartItems">अभी Cart खाली है।</div>
-<h3 id="total">कुल: ₹0</h3>
+<h3 id="total">कुल: ₹0</h3><h3>📦 डिलीवरी की जानकारी</h3>
+
+<input id="customerName" placeholder="अपना नाम लिखें" required>
+
+<br><br>
+
+<input id="customerPhone" type="tel" placeholder="मोबाइल नंबर लिखें" required>
+
+<br><br>
+
+<textarea id="customerAddress" placeholder="पूरा डिलीवरी पता लिखें" required></textarea>
+
+<br><br>
 <button class="order" onclick="sendOrder()">WhatsApp पर ऑर्डर करें</button>
 </div>
 
